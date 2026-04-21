@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>RockStar Gamers Hub | Gaming Cafe</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --primary: #6c63ff;
+  --secondary: #ff6584;
+  --accent: #00f5ff;
+  --dark: #0a0a1a;
+  --darker: #050510;
+  --glass: rgba(255,255,255,0.06);
+  --glass-border: rgba(255,255,255,0.1);
+  --text: #f0f0ff;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: var(--darker);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* Background Image */
+#bg-image-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -3;
+  opacity: 0.3;
+  display: none;
+}
+
+/* RGB Animated Background */
+.rgb-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -4;
+  background: linear-gradient(125deg, #0a0a1a, #0d0d2b);
+}
+.rgb-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 20% 50%, rgba(108,99,255,0.15), transparent 50%),
+              radial-gradient(circle at 80% 80%, rgba(255,101,132,0.12), transparent 50%),
+              radial-gradient(circle at 40% 20%, rgba(0,245,255,0.1), transparent 50%);
+  animation: rgbPulse 8s ease infinite;
+}
+@keyframes rgbPulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(60px);
+  z-index: -2;
+  animation: floatOrb 12s ease-in-out infinite;
+}
+.orb-1 { width: 300px; height: 300px; background: #6c63ff; top: -100px; left: -100px; opacity: 0.25; }
+.orb-2 { width: 400px; height: 400px; background: #ff2d75; bottom: -150px; right: -100px; opacity: 0.2; animation-delay: -3s; }
+.orb-3 { width: 250px; height: 250px; background: #00f5ff; top: 50%; left: 50%; opacity: 0.15; animation-delay: -6s; }
+@keyframes floatOrb {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -30px) scale(1.1); }
+  66% { transform: translate(-20px, 20px) scale(0.9); }
+}
+
+/* Loading Screen */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #050510;
+  transition: opacity 0.8s, visibility 0.8s;
+}
+#loader.hide { opacity: 0; visibility: hidden; }
+.loader-container { text-align: center; }
+.loader-rgb-text {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  font-weight: 900;
+  background: linear-gradient(90deg, #6c63ff, #ff2d75, #00f5ff, #6c63ff);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: rgbShift 2s linear infinite;
+}
+@keyframes rgbShift { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+.loader-sub {
+  font-size: 0.8rem;
+  letter-spacing: 4px;
+  color: rgba(255,255,255,0.5);
+  margin-top: 10px;
+}
+.loader-bar {
+  width: 260px;
+  height: 3px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 10px;
+  margin: 30px auto 0;
+  overflow: hidden;
+}
+.loader-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #6c63ff, #ff2d75, #00f5ff);
+  animation: fillProgress 2s ease forwards;
+}
+@keyframes fillProgress { 100% { width: 100%; } }
+
+/* Navbar */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 12px 30px;
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  backdrop-filter: blur(16px);
+  background: rgba(5,5,16,0.8);
+  border-bottom: 1px solid var(--glass-border);
+}
+.nav-logo-img {
+  height: 45px;
+  width: auto;
+  object-fit: contain;
+  display: none;
+}
+.nav-logo-text {
+  font-family: 'Orbitron', monospace;
+  font-weight: 800;
+  font-size: 1.2rem;
+  background: linear-gradient(135deg, var(--accent), var(--primary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.nav-links {
+  display: flex;
+  gap: 5px;
+  flex: 1;
+  justify-content: center;
+}
+.nav-links a {
+  color: rgba(255,255,255,0.7);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 8px 18px;
+  border-radius: 30px;
+  transition: all 0.3s;
+}
+.nav-links a:hover { color: var(--accent); background: rgba(108,99,255,0.15); }
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 40px;
+  padding: 6px 18px;
+}
+.search-box input {
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text);
+  width: 140px;
+}
+.admin-btn {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border: none;
+  padding: 8px 22px;
+  border-radius: 40px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Hero Section */
+#home {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 20px 80px;
+}
+.hero-content { max-width: 800px; }
+.hero-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(2rem, 7vw, 4.5rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, #fff, var(--accent), var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero-tagline {
+  font-size: 1.1rem;
+  letter-spacing: 4px;
+  color: rgba(255,255,255,0.6);
+  margin: 20px 0 35px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border: none;
+  padding: 14px 40px;
+  border-radius: 50px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 0 10px;
+}
+.btn-outline {
+  background: transparent;
+  border: 1.5px solid var(--glass-border);
+  padding: 14px 40px;
+  border-radius: 50px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* Sections */
+section {
+  padding: 80px 24px;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+.section-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  text-align: center;
+  margin-bottom: 15px;
+}
+.section-title span {
+  background: linear-gradient(135deg, var(--accent), var(--primary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.section-sub {
+  text-align: center;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 50px;
+  letter-spacing: 2px;
+}
+
+/* Cards */
+.systems-grid, .games-grid, .gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 25px;
+}
+.glass-card {
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 28px;
+  transition: all 0.35s ease;
+}
+.glass-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--primary);
+  box-shadow: 0 0 30px rgba(108,99,255,0.2);
+}
+.system-icon { font-size: 3rem; display: block; margin-bottom: 15px; }
+.system-name { font-family: 'Orbitron', monospace; font-size: 1.3rem; font-weight: 700; color: var(--accent); }
+.rate-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  margin: 12px 0 8px;
+}
+.system-rates { font-weight: 700; color: #ffd966; }
+
+/* Gallery Items */
+.gallery-item { cursor: pointer; overflow: hidden; }
+.gallery-photo {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: 16px;
+  transition: transform 0.3s;
+}
+.gallery-video {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: 16px;
+  transition: transform 0.3s;
+}
+.gallery-item:hover .gallery-photo,
+.gallery-item:hover .gallery-video {
+  transform: scale(1.03);
+}
+.gallery-placeholder {
+  width: 100%;
+  aspect-ratio: 4/3;
+  background: linear-gradient(135deg, rgba(108,99,255,0.2), rgba(255,101,132,0.2));
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+}
+.gallery-info { margin-top: 12px; text-align: center; }
+.gallery-title { font-weight: 700; margin-bottom: 4px; }
+.gallery-type { font-size: 0.7rem; color: var(--accent); letter-spacing: 1px; }
+
+/* Game Cards */
+.game-card, .cafe-card { cursor: pointer; overflow: hidden; }
+.game-poster, .cafe-poster {
+  width: 100%;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  border-radius: 16px;
+}
+.game-poster-placeholder, .cafe-placeholder {
+  width: 100%;
+  aspect-ratio: 3/4;
+  background: linear-gradient(135deg, rgba(108,99,255,0.2), rgba(255,101,132,0.2));
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.5rem;
+}
+.game-info, .cafe-info { margin-top: 14px; text-align: center; }
+.game-title, .cafe-title { font-weight: 700; margin-bottom: 4px; }
+.game-platform, .cafe-location { font-size: 0.75rem; color: var(--accent); }
+
+/* Modal for fullscreen */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 11000;
+  background: rgba(0,0,0,0.95);
+  backdrop-filter: blur(10px);
+  align-items: center;
+  justify-content: center;
+}
+.modal.open { display: flex; }
+.modal-content {
+  max-width: 90vw;
+  max-height: 90vh;
+}
+.modal-content img, .modal-content video {
+  max-width: 100%;
+  max-height: 90vh;
+  border-radius: 16px;
+  object-fit: contain;
+}
+.modal-close {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  font-size: 2rem;
+  cursor: pointer;
+  color: white;
+  background: rgba(0,0,0,0.5);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-close:hover { background: var(--primary); }
+
+/* Google Map */
+.map-container {
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  margin-top: 20px;
+}
+.google-map {
+  width: 100%;
+  height: 400px;
+  border: none;
+}
+
+/* Booking */
+.booking-grid {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+.booking-card {
+  flex: 1;
+  min-width: 200px;
+  text-align: center;
+  cursor: pointer;
+}
+.booking-icon { font-size: 3rem; display: block; margin-bottom: 12px; }
+
+/* Contact */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+.contact-item { text-align: center; padding: 20px; }
+.contact-icon { font-size: 2rem; margin-bottom: 12px; }
+.contact-value { color: var(--accent); font-weight: 600; margin-top: 6px; }
+.contact-value a { color: var(--accent); text-decoration: none; }
+
+footer {
+  text-align: center;
+  padding: 35px;
+  border-top: 1px solid var(--glass-border);
+  color: rgba(255,255,255,0.4);
+}
+
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  padding: 12px 28px;
+  border-radius: 50px;
+  font-weight: 600;
+  z-index: 9999;
+  transition: transform 0.3s;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* Admin Panel */
+#adminPanel {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0,0,0,0.96);
+  backdrop-filter: blur(20px);
+  display: none;
+  overflow-y: auto;
+  padding: 20px;
+}
+#adminPanel.open { display: flex; align-items: center; justify-content: center; }
+.admin-container {
+  max-width: 1100px;
+  width: 100%;
+  background: rgba(10,10,42,0.98);
+  border: 1px solid var(--glass-border);
+  border-radius: 32px;
+  overflow: hidden;
+}
+.admin-header {
+  padding: 20px 28px;
+  background: rgba(108,99,255,0.08);
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--glass-border);
+}
+.admin-tabs {
+  display: flex;
+  gap: 10px;
+  padding: 16px 24px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--glass-border);
+}
+.admin-tab {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--glass-border);
+  padding: 8px 22px;
+  border-radius: 40px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.admin-tab.active {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border-color: transparent;
+  color: white;
+}
+.admin-body { padding: 28px; }
+.admin-section { display: none; }
+.admin-section.active { display: block; }
+.form-group { margin-bottom: 22px; }
+.form-group label {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 8px;
+}
+.form-group input, .form-group textarea, .form-group select {
+  width: 100%;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 12px 18px;
+  color: white;
+  font-family: inherit;
+}
+.upload-box {
+  border: 2px dashed var(--glass-border);
+  border-radius: 20px;
+  padding: 35px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.upload-box:hover { border-color: var(--primary); background: rgba(108,99,255,0.05); }
+.preview-img, .preview-video {
+  max-height: 100px;
+  margin-top: 15px;
+  border-radius: 12px;
+  display: none;
+}
+.btn-save {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-danger {
+  background: #ff4757;
+  border: none;
+  padding: 5px 16px;
+  border-radius: 20px;
+  color: white;
+  cursor: pointer;
+}
+.manage-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255,255,255,0.04);
+  padding: 12px 18px;
+  border-radius: 14px;
+  margin-bottom: 10px;
+}
+.color-swatch {
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+.color-swatch.active { border-color: white; }
+.media-type-select {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+.media-type-select label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  nav { padding: 12px 18px; }
+}
+</style>
+</head>
+<body>
+
+<img id="bg-image-canvas" alt="Background">
+<div class="rgb-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div id="loader">
+  <div class="loader-container">
+    <div class="loader-rgb-text">ROCKSTAR</div>
+    <div class="loader-sub">GAMERS HUB</div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+</div>
+
+<nav>
+  <img class="nav-logo-img" id="nav-logo" alt="Logo">
+  <div class="nav-logo-text" id="nav-text">⚡ ROCKSTAR</div>
+  <div class="nav-links">
+    <a href="#home">Home</a>
+    <a href="#systems">Systems</a>
+    <a href="#games">Games</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#location">Location</a>
+    <a href="#booking">Book</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="search-box">
+    <span>🔍</span>
+    <input type="text" id="searchInput" placeholder="Search games..." oninput="filterGamesList()">
+  </div>
+  <button class="admin-btn" onclick="openAdminLogin()">ADMIN</button>
+</nav>
+
+<section id="home">
+  <div class="hero-content">
+    <h1 class="hero-title" id="hero-title">ROCKSTAR<br>GAMERS HUB</h1>
+    <p class="hero-tagline" id="hero-tagline">PREMIUM GAMING CAFE</p>
+    <div>
+      <button class="btn-primary" onclick="scrollToBooking()">🎮 BOOK NOW</button>
+      <button class="btn-outline" onclick="scrollToSystems()">⚡ EXPLORE</button>
+    </div>
+  </div>
+</section>
+
+<section id="systems">
+  <div class="section-title"><span>GAMING SYSTEMS</span></div>
+  <div class="section-sub">Choose Your Battle Station</div>
+  <div class="systems-grid" id="systemsGrid"></div>
+</section>
+
+<section id="games">
+  <div class="section-title"><span>AVAILABLE GAMES</span></div>
+  <div class="section-sub">Latest & Greatest Titles</div>
+  <div class="games-grid" id="gamesGrid"></div>
+</section>
+
+<section id="gallery">
+  <div class="section-title"><span>CAFE GALLERY</span></div>
+  <div class="section-sub">Photos & Videos of Our Gaming Arena</div>
+  <div class="gallery-grid" id="galleryGrid"></div>
+</section>
+
+<section id="location">
+  <div class="section-title"><span>OUR LOCATION</span></div>
+  <div class="section-sub">Visit Our Gaming Cafe</div>
+  <div class="glass-card" style="padding: 20px;">
+    <div class="map-container">
+      <iframe 
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3916.408888888889!2d76.955833!3d11.016667!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba859af2f971cb5%3A0x2fc1c4f3b8c5b8e7!2sCoimbatore%2C%20Tamil%20Nadu!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin" 
+        class="google-map"
+        allowfullscreen="" 
+        loading="lazy" 
+        referrerpolicy="no-referrer-when-downgrade">
+      </iframe>
+    </div>
+    <div style="text-align: center; margin-top: 20px;" id="locationAddress">
+      <p>📍 <strong>RockStar Gamers Hub</strong></p>
+      <p>Gaming Street, City Center, Coimbatore - 641001</p>
+      <button class="btn-outline" style="margin-top: 15px;" onclick="openGoogleMaps()">🗺️ Open in Google Maps</button>
+    </div>
+  </div>
+</section>
+
+<section id="booking">
+  <div class="section-title"><span>BOOK A SLOT</span></div>
+  <div class="booking-grid">
+    <div class="glass-card booking-card" onclick="bookWhatsApp()"><div class="booking-icon">💬</div><h3>WHATSAPP</h3><p>Quick Booking</p></div>
+    <div class="glass-card booking-card" onclick="bookCall()"><div class="booking-icon">📞</div><h3>CALL US</h3><p>Direct Call</p></div>
+    <div class="glass-card booking-card" onclick="bookInstagram()"><div class="booking-icon">📸</div><h3>INSTAGRAM</h3><p>DM for Slots</p></div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="section-title"><span>CONTACT US</span></div>
+  <div class="contact-grid" id="contactGrid"></div>
+</section>
+
+<footer><p>⚡ ROCKSTAR GAMERS HUB | PREMIUM GAMING CAFE</p></footer>
+<div class="toast" id="toastMsg"></div>
+
+<!-- Modal -->
+<div id="mediaModal" class="modal" onclick="closeModal()">
+  <div class="modal-close">✕</div>
+  <div class="modal-content" id="modalContent"></div>
+</div>
+
+<div id="loginModal" style="position:fixed; inset:0; z-index:3000; background:rgba(0,0,0,0.97); backdrop-filter:blur(20px); display:none; align-items:center; justify-content:center;">
+  <div class="glass-card" style="width:360px; text-align:center; padding:40px;">
+    <div style="font-size:3rem;">🔐</div>
+    <h3 style="margin:20px 0;">Admin Access</h3>
+    <input type="password" id="adminPassInput" placeholder="Enter Password" style="width:100%; padding:14px; background:rgba(255,255,255,0.1); border:1px solid var(--glass-border); border-radius:40px; margin:15px 0; color:white;">
+    <div id="loginError" style="color:#ff4757; font-size:0.8rem; display:none;">Wrong password!</div>
+    <button onclick="verifyAdminLogin()" style="width:100%; padding:12px; background:linear-gradient(135deg,var(--primary),var(--secondary)); border:none; border-radius:40px; color:white; font-weight:bold; cursor:pointer;">LOGIN</button>
+    <button onclick="closeLoginModal()" style="background:none; border:none; color:gray; margin-top:15px; cursor:pointer;">Cancel</button>
+  </div>
+</div>
+
+<div id="adminPanel">
+  <div class="admin-container">
+    <div class="admin-header"><span style="font-family:'Orbitron'; font-weight:bold;">⚙️ ADMIN PANEL</span><button onclick="closeAdminPanel()" style="background:rgba(255,255,255,0.1); border:none; width:34px; height:34px; border-radius:30px; cursor:pointer;">✕</button></div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchAdminTab('dashboard')">Dashboard</button>
+      <button class="admin-tab" onclick="switchAdminTab('systems')">Systems</button>
+      <button class="admin-tab" onclick="switchAdminTab('games')">Games</button>
+      <button class="admin-tab" onclick="switchAdminTab('gallery')">Gallery</button>
+      <button class="admin-tab" onclick="switchAdminTab('media')">Media</button>
+      <button class="admin-tab" onclick="switchAdminTab('contacts')">Contacts</button>
+      <button class="admin-tab" onclick="switchAdminTab('location')">Location</button>
+      <button class="admin-tab" onclick="switchAdminTab('settings')">Settings</button>
+    </div>
+    <div class="admin-body">
+      <div class="admin-section active" id="tabDashboard">
+        <div style="background:rgba(108,99,255,0.1); padding:18px; border-radius:20px; margin-bottom:25px;">🎮 Firebase Connected - All Features Working</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px;">
+          <div class="glass-card" style="text-align:center;"><div style="font-size:2rem; font-weight:bold;" id="dashSys">0</div><div>Systems</div></div>
+          <div class="glass-card" style="text-align:center;"><div style="font-size:2rem; font-weight:bold; color:#ffd966;" id="dashGame">0</div><div>Games</div></div>
+          <div class="glass-card" style="text-align:center;"><div style="font-size:2rem; font-weight:bold; color:#00ff88;" id="dashGallery">0</div><div>Gallery</div></div>
+        </div>
+        <div class="form-group"><label>🏷️ HUB NAME</label><input type="text" id="hubNameInput" oninput="updateHubName()"></div>
+        <div class="form-group"><label>📢 TAGLINE</label><input type="text" id="taglineInput" oninput="updateTagline()"></div>
+      </div>
+
+      <div class="admin-section" id="tabSystems">
+        <div class="form-group"><label>System Name</label><input type="text" id="sysName" placeholder="PS5"></div>
+        <div class="form-group"><label>Icon</label><input type="text" id="sysIcon" value="🎮"></div>
+        <div class="form-group"><label>Description</label><input type="text" id="sysDesc" placeholder="Next-gen console"></div>
+        <div class="form-group"><label>Rates</label><input type="text" id="sysRates" placeholder="₹100/30min | ₹180/hr"></div>
+        <button class="btn-save" onclick="addSystem()">+ ADD SYSTEM</button>
+        <div id="systemsManageList" style="margin-top:20px;"></div>
+      </div>
+
+      <div class="admin-section" id="tabGames">
+        <div class="form-group"><label>Game Title</label><input type="text" id="gameName" placeholder="FIFA 25"></div>
+        <div class="form-group"><label>Platform</label><select id="gamePlatform"><option>PS5</option><option>PS4</option><option>Xbox</option><option>PC</option></select></div>
+        <div class="form-group"><label>Genre</label><input type="text" id="gameGenre" value="Sports"></div>
+        <div class="form-group"><label>🎨 Game Poster</label>
+          <div class="upload-box" onclick="document.getElementById('gamePosterFile').click()">📸 Click to Upload Poster
+            <input type="file" id="gamePosterFile" accept="image/*" style="display:none" onchange="previewGamePoster(this)">
+            <img id="gamePosterPreview" class="preview-img">
+          </div>
+        </div>
+        <button class="btn-save" onclick="addGame()">+ ADD GAME</button>
+        <div id="gamesManageList" style="margin-top:20px;"></div>
+      </div>
+
+      <div class="admin-section" id="tabGallery">
+        <div class="form-group"><label>📝 Title</label><input type="text" id="galleryTitle" placeholder="Gaming Arena"></div>
+        <div class="form-group"><label>📝 Description</label><input type="text" id="galleryDesc" placeholder="Main Gaming Hall"></div>
+        <div class="media-type-select">
+          <label><input type="radio" name="mediaType" value="photo" checked> 📸 Photo</label>
+          <label><input type="radio" name="mediaType" value="video"> 🎥 Video</label>
+        </div>
+        <div class="form-group"><label>📁 Upload File</label>
+          <div class="upload-box" onclick="document.getElementById('galleryFile').click()">📤 Click to Upload
+            <input type="file" id="galleryFile" accept="image/*,video/*" style="display:none" onchange="previewGalleryMedia(this)">
+            <img id="galleryPreviewImg" class="preview-img">
+            <video id="galleryPreviewVideo" class="preview-video" muted></video>
+          </div>
+        </div>
+        <button class="btn-save" onclick="addGalleryItem()">+ ADD TO GALLERY</button>
+        <div id="galleryManageList" style="margin-top:20px;"></div>
+      </div>
+
+      <div class="admin-section" id="tabMedia">
+        <div class="form-group"><label>🌄 BACKGROUND IMAGE</label>
+          <div class="upload-box" onclick="document.getElementById('bgImageFile').click()">🖼️ Click to Upload Background
+            <input type="file" id="bgImageFile" accept="image/*" style="display:none" onchange="uploadBackgroundImage(this)">
+            <img id="bgImagePreview" class="preview-img">
+          </div>
+        </div>
+        <div class="form-group"><label>🏢 NAVBAR LOGO</label>
+          <div class="upload-box" onclick="document.getElementById('logoFile').click()">🎯 Click to Upload Navbar Logo
+            <input type="file" id="logoFile" accept="image/*" style="display:none" onchange="uploadLogo(this)">
+            <img id="logoPreview" class="preview-img">
+          </div>
+        </div>
+        <div class="form-group"><label>🎵 BACKGROUND MUSIC</label>
+          <div class="upload-box" onclick="document.getElementById('musicFile').click()">🎧 Click to Upload MP3
+            <input type="file" id="musicFile" accept="audio/mpeg" style="display:none" onchange="uploadMusic(this)">
+          </div>
+        </div>
+        <div class="form-group"><label>🔊 Music Volume</label><input type="range" id="musicVolSlider" min="0" max="1" step="0.05" value="0.25" oninput="setMusicVol(this.value)"></div>
+      </div>
+
+      <div class="admin-section" id="tabContacts">
+        <div class="form-group"><label>📞 Phone Number 1</label><input type="text" id="phone1" placeholder="+91 XXXXXXXXXX"></div>
+        <div class="form-group"><label>📞 Phone Number 2</label><input type="text" id="phone2" placeholder="+91 XXXXXXXXXX"></div>
+        <div class="form-group"><label>💬 WhatsApp Number</label><input type="text" id="whatsappNum" placeholder="+91 XXXXXXXXXX"></div>
+        <div class="form-group"><label>📸 Instagram Handle</label><input type="text" id="instagramHandle" placeholder="@username"></div>
+        <div class="form-group"><label>📧 Email</label><input type="text" id="contactEmail" placeholder="email@example.com"></div>
+        <button class="btn-save" onclick="saveAllContacts()">SAVE CONTACTS</button>
+      </div>
+
+      <div class="admin-section" id="tabLocation">
+        <div class="form-group"><label>📍 Location Address</label><input type="text" id="locationAddressInput" placeholder="Your cafe address"></div>
+        <div class="form-group"><label>🗺️ Google Maps Embed URL</label>
+          <input type="text" id="mapUrlInput" placeholder="https://www.google.com/maps/embed?pb=...">
+        </div>
+        <button class="btn-save" onclick="saveLocationSettings()">SAVE LOCATION</button>
+      </div>
+
+      <div class="admin-section" id="tabSettings">
+        <div class="form-group"><label>🎨 Theme Color</label>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <div class="color-swatch" style="background:#6c63ff" onclick="setThemeColor('#6c63ff')"></div>
+            <div class="color-swatch" style="background:#00f5ff" onclick="setThemeColor('#00f5ff')"></div>
+            <div class="color-swatch" style="background:#ff2d75" onclick="setThemeColor('#ff2d75')"></div>
+            <div class="color-swatch" style="background:#00ff88" onclick="setThemeColor('#00ff88')"></div>
+            <input type="color" oninput="setThemeColor(this.value)" style="width:45px; height:45px; border-radius:12px;">
+          </div>
+        </div>
+        <div class="form-group"><label>🔑 Admin Password</label><input type="password" id="newAdminPass" placeholder="New Password"><button class="btn-save" style="margin-top:8px;" onclick="changeAdminPass()">Update</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<audio id="bgMusic" loop></audio>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-storage.js";
+import { getFirestore, doc, setDoc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+// Your Firebase Config
+const firebaseConfig = {
+  apiKey: "AIzaSyCpKE0zWrLlAFYeJ8wEOm8FVU4XoTQHRsE",
+  authDomain: "rockstar-23c37.firebaseapp.com",
+  projectId: "rockstar-23c37",
+  storageBucket: "rockstar-23c37.firebasestorage.app",
+  messagingSenderId: "1036256060608",
+  appId: "1:1036256060608:web:4a4603681b9f5a40d1f925",
+  measurementId: "G-GXJ5NYFCHN"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const storage = getStorage(app);
+const db = getFirestore(app);
+
+console.log("🔥 Firebase Connected Successfully!");
+
+// App Data
+let appData = {
+  hubName: "ROCKSTAR GAMERS HUB",
+  tagline: "PREMIUM GAMING CAFE",
+  adminPass: "admin123",
+  primaryColor: "#6c63ff",
+  logoUrl: "",
+  bgImageUrl: "",
+  musicUrl: "",
+  musicVol: 0.25,
+  locationAddress: "Gaming Street, City Center, Coimbatore - 641001",
+  mapEmbedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3916.408888888889!2d76.955833!3d11.016667!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba859af2f971cb5%3A0x2fc1c4f3b8c5b8e7!2sCoimbatore%2C%20Tamil%20Nadu!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin",
+  systems: [
+    { id: 1, name: "PLAYSTATION 5", icon: "🎮", desc: "Ultimate Next-Gen Experience", rates: "₹100/30min | ₹180/hr" },
+    { id: 2, name: "XBOX SERIES X", icon: "🎯", desc: "Power Your Dreams", rates: "₹90/30min | ₹160/hr" },
+    { id: 3, name: "GAMING PC", icon: "🖥️", desc: "High FPS Gaming", rates: "₹120/30min | ₹220/hr" }
+  ],
+  games: [
+    { id: 1, name: "FIFA 25", platform: "PS5", genre: "Sports", poster: "" },
+    { id: 2, name: "GTA V", platform: "PS5", genre: "Action", poster: "" },
+    { id: 3, name: "Call of Duty", platform: "Xbox", genre: "FPS", poster: "" }
+  ],
+  galleryItems: [],
+  contacts: { phone1: "+91 9567697961", phone2: "+91 9876543210", whatsapp: "919567697961", instagram: "rockstargamershub", email: "rockstar@gmail.com" }
+};
+
+async function loadFromFirestore() {
+  try {
+    const settingsDoc = await getDoc(doc(db, "settings", "main"));
+    if(settingsDoc.exists()) {
+      const data = settingsDoc.data();
+      appData.hubName = data.hubName || appData.hubName;
+      appData.tagline = data.tagline || appData.tagline;
+      appData.adminPass = data.adminPass || appData.adminPass;
+      appData.primaryColor = data.primaryColor || appData.primaryColor;
+      appData.logoUrl = data.logoUrl || "";
+      appData.bgImageUrl = data.bgImageUrl || "";
+      appData.musicUrl = data.musicUrl || "";
+      appData.musicVol = data.musicVol || 0.25;
+      appData.locationAddress = data.locationAddress || appData.locationAddress;
+      appData.mapEmbedUrl = data.mapEmbedUrl || appData.mapEmbedUrl;
+      appData.contacts = data.contacts || appData.contacts;
+    }
+    
+    const systemsSnapshot = await getDocs(collection(db, "systems"));
+    if(!systemsSnapshot.empty) {
+      appData.systems = [];
+      systemsSnapshot.forEach(doc => { appData.systems.push({ id: parseInt(doc.id), ...doc.data() }); });
+    }
+    
+    const gamesSnapshot = await getDocs(collection(db, "games"));
+    if(!gamesSnapshot.empty) {
+      appData.games = [];
+      gamesSnapshot.forEach(doc => { appData.games.push({ id: parseInt(doc.id), ...doc.data() }); });
+    }
+    
+    const gallerySnapshot = await getDocs(collection(db, "gallery"));
+    if(!gallerySnapshot.empty) {
+      appData.galleryItems = [];
+      gallerySnapshot.forEach(doc => { appData.galleryItems.push({ id: parseInt(doc.id), ...doc.data() }); });
+    }
+    
+    applyAllData();
+  } catch(e) { console.log("Error loading from Firebase", e); applyAllData(); }
+}
+
+function saveToFirestore() {
+  try {
+    setDoc(doc(db, "settings", "main"), {
+      hubName: appData.hubName, tagline: appData.tagline, adminPass: appData.adminPass,
+      primaryColor: appData.primaryColor, logoUrl: appData.logoUrl, bgImageUrl: appData.bgImageUrl,
+      musicUrl: appData.musicUrl, musicVol: appData.musicVol, locationAddress: appData.locationAddress,
+      mapEmbedUrl: appData.mapEmbedUrl, contacts: appData.contacts
+    });
+    
+    appData.systems.forEach(sys => { setDoc(doc(db, "systems", sys.id.toString()), sys); });
+    appData.games.forEach(game => { setDoc(doc(db, "games", game.id.toString()), game); });
+    appData.galleryItems.forEach(item => { setDoc(doc(db, "gallery", item.id.toString()), item); });
+  } catch(e) { console.log("Save error", e); }
+}
+
+function applyAllData() {
+  document.documentElement.style.setProperty('--primary', appData.primaryColor);
+  document.getElementById('hubNameInput').value = appData.hubName;
+  document.getElementById('taglineInput').value = appData.tagline;
+  document.getElementById('hero-title').innerHTML = appData.hubName.toUpperCase().replace(' ', '<br>');
+  document.getElementById('hero-tagline').innerText = appData.tagline;
+  document.getElementById('phone1').value = appData.contacts.phone1;
+  document.getElementById('phone2').value = appData.contacts.phone2;
+  document.getElementById('whatsappNum').value = appData.contacts.whatsapp;
+  document.getElementById('instagramHandle').value = appData.contacts.instagram;
+  document.getElementById('contactEmail').value = appData.contacts.email;
+  document.getElementById('musicVolSlider').value = appData.musicVol;
+  document.getElementById('locationAddressInput').value = appData.locationAddress;
+  document.getElementById('mapUrlInput').value = appData.mapEmbedUrl;
+  
+  document.getElementById('locationAddress').innerHTML = `
+    <p>📍 <strong>${appData.hubName}</strong></p>
+    <p>${appData.locationAddress}</p>
+    <button class="btn-outline" style="margin-top: 15px;" onclick="openGoogleMaps()">🗺️ Open in Google Maps</button>
+  `;
+  
+  const mapFrame = document.querySelector('.google-map');
+  if(mapFrame && appData.mapEmbedUrl) mapFrame.src = appData.mapEmbedUrl;
+  
+  if(appData.logoUrl && appData.logoUrl !== "") { 
+    const navLogo = document.getElementById('nav-logo');
+    navLogo.src = appData.logoUrl;
+    navLogo.style.display = 'block';
+    document.getElementById('nav-text').style.display = 'none';
+  }
+  
+  if(appData.bgImageUrl) {
+    document.getElementById('bg-image-canvas').src = appData.bgImageUrl;
+    document.getElementById('bg-image-canvas').style.display = 'block';
+  }
+  if(appData.musicUrl) {
+    let audio = document.getElementById('bgMusic');
+    audio.src = appData.musicUrl;
+    audio.volume = appData.musicVol;
+    audio.play().catch(()=>{});
+  }
+  
+  renderSystems();
+  renderGames();
+  renderGallery();
+  renderContacts();
+  renderAdminLists();
+}
+
+async function uploadToStorage(file, path) {
+  const storageRef = ref(storage, path);
+  await uploadBytes(storageRef, file);
+  return await getDownloadURL(storageRef);
+}
+
+// Upload Functions
+window.uploadBackgroundImage = async function(input) {
+  if(input.files && input.files[0]) {
+    showToast("Uploading to Firebase...");
+    const url = await uploadToStorage(input.files[0], `backgrounds/${Date.now()}.jpg`);
+    appData.bgImageUrl = url;
+    saveToFirestore();
+    document.getElementById('bg-image-canvas').src = url;
+    document.getElementById('bg-image-canvas').style.display = 'block';
+    document.getElementById('bgImagePreview').src = url;
+    document.getElementById('bgImagePreview').style.display = 'block';
+    showToast("✅ Background Image Uploaded!");
+  }
+}
+
+window.uploadLogo = async function(input) {
+  if(input.files && input.files[0]) {
+    showToast("Uploading to Firebase...");
+    const url = await uploadToStorage(input.files[0], `logos/${Date.now()}.png`);
+    appData.logoUrl = url;
+    saveToFirestore();
+    const navLogo = document.getElementById('nav-logo');
+    navLogo.src = url;
+    navLogo.style.display = 'block';
+    document.getElementById('nav-text').style.display = 'none';
+    document.getElementById('logoPreview').src = url;
+    document.getElementById('logoPreview').style.display = 'block';
+    showToast("✅ Navbar Logo Uploaded!");
+  }
+}
+
+window.uploadMusic = async function(input) {
+  if(input.files && input.files[0]) {
+    showToast("Uploading to Firebase...");
+    const url = await uploadToStorage(input.files[0], `music/${Date.now()}.mp3`);
+    appData.musicUrl = url;
+    saveToFirestore();
+    let audio = document.getElementById('bgMusic');
+    audio.src = url;
+    audio.volume = appData.musicVol;
+    audio.play().catch(()=>{});
+    showToast("✅ Music Uploaded!");
+  }
+}
+
+// Preview Functions
+window.previewGamePoster = function(input) {
+  if(input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      window.tempGamePoster = e.target.result;
+      document.getElementById('gamePosterPreview').src = window.tempGamePoster;
+      document.getElementById('gamePosterPreview').style.display = 'block';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+window.previewGalleryMedia = function(input) {
+  if(input.files && input.files[0]) {
+    const file = input.files[0];
+    const isVideo = file.type.startsWith('video/');
+    if(isVideo) {
+      const url = URL.createObjectURL(file);
+      document.getElementById('galleryPreviewVideo').src = url;
+      document.getElementById('galleryPreviewVideo').style.display = 'block';
+      document.getElementById('galleryPreviewImg').style.display = 'none';
+      window.tempGalleryFile = file;
+      window.tempGalleryType = 'video';
+    } else {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        window.tempGalleryPreview = e.target.result;
+        window.tempGalleryFile = file;
+        window.tempGalleryType = 'photo';
+        document.getElementById('galleryPreviewImg').src = e.target.result;
+        document.getElementById('galleryPreviewImg').style.display = 'block';
+        document.getElementById('galleryPreviewVideo').style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+}
+
+// Gallery Functions
+function renderGallery() {
+  const container = document.getElementById('galleryGrid');
+  if(!container) return;
+  if(appData.galleryItems.length === 0) {
+    container.innerHTML = `<div class="glass-card" style="grid-column:1/-1; text-align:center; padding:40px;">📸 No gallery items yet. Add photos/videos from Admin Panel → Gallery</div>`;
+    return;
+  }
+  container.innerHTML = appData.galleryItems.map(item => `
+    <div class="glass-card gallery-item" onclick="openMedia('${item.url}', '${item.type}')">
+      ${item.type === 'photo' ? 
+        `<img src="${item.url}" class="gallery-photo">` : 
+        `<video src="${item.url}" class="gallery-video" muted></video>`
+      }
+      <div class="gallery-info">
+        <div class="gallery-title">${item.title}</div>
+        <div class="gallery-type">${item.type === 'photo' ? '📸 PHOTO' : '🎥 VIDEO'} • ${item.desc}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.openMedia = function(url, type) {
+  const modal = document.getElementById('mediaModal');
+  const content = document.getElementById('modalContent');
+  if(type === 'photo') {
+    content.innerHTML = `<img src="${url}" alt="Gallery Image">`;
+  } else {
+    content.innerHTML = `<video src="${url}" controls autoplay></video>`;
+  }
+  modal.classList.add('open');
+}
+
+window.closeModal = function() {
+  document.getElementById('mediaModal').classList.remove('open');
+  document.getElementById('modalContent').innerHTML = '';
+}
+
+window.addGalleryItem = async function() {
+  let title = document.getElementById('galleryTitle').value.trim();
+  if(!title) return showToast("Enter title");
+  if(!window.tempGalleryFile) return showToast("Please select a photo or video");
+  
+  const mediaType = document.querySelector('input[name="mediaType"]:checked').value;
+  const desc = document.getElementById('galleryDesc').value || 'Gaming Arena';
+  
+  showToast("Uploading to Firebase...");
+  const ext = window.tempGalleryFile.type.split('/')[1];
+  const fileName = `gallery/${Date.now()}.${ext === 'quicktime' ? 'mov' : ext}`;
+  const url = await uploadToStorage(window.tempGalleryFile, fileName);
+  
+  appData.galleryItems.push({
+    id: Date.now(),
+    title: title,
+    desc: desc,
+    type: mediaType,
+    url: url
+  });
+  saveToFirestore();
+  renderGallery();
+  renderAdminLists();
+  showToast("Gallery Item Added!");
+  
+  document.getElementById('galleryTitle').value = '';
+  document.getElementById('galleryDesc').value = '';
+  window.tempGalleryFile = null;
+  document.getElementById('galleryPreviewImg').style.display = 'none';
+  document.getElementById('galleryPreviewVideo').style.display = 'none';
+}
+
+window.deleteGalleryItem = function(id) {
+  appData.galleryItems = appData.galleryItems.filter(item => item.id !== id);
+  saveToFirestore();
+  renderGallery();
+  renderAdminLists();
+  showToast("Deleted");
+}
+
+// Render Functions
+function renderSystems() {
+  const container = document.getElementById('systemsGrid');
+  if(container) {
+    container.innerHTML = appData.systems.map(sys => `<div class="glass-card"><span class="system-icon">${sys.icon}</span><div class="system-name">${sys.name}</div><div class="rate-badge">🔥 DEAL</div><div class="system-desc">${sys.desc}</div><div class="system-rates">${sys.rates}</div></div>`).join('');
+  }
+}
+
+function renderGames(filter = "") {
+  const container = document.getElementById('gamesGrid');
+  if(!container) return;
+  let filtered = appData.games.filter(g => g.name.toLowerCase().includes(filter.toLowerCase()));
+  container.innerHTML = filtered.map(game => `<div class="glass-card game-card">${game.poster ? `<img src="${game.poster}" class="game-poster">` : `<div class="game-poster-placeholder">🎮</div>`}<div class="game-info"><div class="game-title">${game.name}</div><div class="game-platform">${game.platform} · ${game.genre}</div></div></div>`).join('');
+}
+
+function renderContacts() {
+  const container = document.getElementById('contactGrid');
+  if(container) {
+    container.innerHTML = `
+      <div class="glass-card contact-item"><div class="contact-icon">📞</div><div>CALL US</div><div class="contact-value">${appData.contacts.phone1}<br>${appData.contacts.phone2}</div></div>
+      <div class="glass-card contact-item"><div class="contact-icon">💬</div><div>WHATSAPP</div><div class="contact-value"><a href="https://wa.me/${appData.contacts.whatsapp}" target="_blank">${appData.contacts.whatsapp}</a></div></div>
+      <div class="glass-card contact-item"><div class="contact-icon">📸</div><div>INSTAGRAM</div><div class="contact-value"><a href="https://instagram.com/${appData.contacts.instagram.replace('@','')}" target="_blank">${appData.contacts.instagram}</a></div></div>
+      <div class="glass-card contact-item"><div class="contact-icon">📧</div><div>EMAIL</div><div class="contact-value">${appData.contacts.email}</div></div>
+    `;
+  }
+}
+
+function renderAdminLists() {
+  const sysDiv = document.getElementById('systemsManageList');
+  if(sysDiv) sysDiv.innerHTML = appData.systems.map(sys => `<div class="manage-item"><span>${sys.icon} ${sys.name}</span><button class="btn-danger" onclick="deleteSystem(${sys.id})">Delete</button></div>`).join('');
+  
+  const gameDiv = document.getElementById('gamesManageList');
+  if(gameDiv) gameDiv.innerHTML = appData.games.map(game => `<div class="manage-item"><span>${game.name} (${game.platform})</span><button class="btn-danger" onclick="deleteGame(${game.id})">Delete</button></div>`).join('');
+  
+  const galleryDiv = document.getElementById('galleryManageList');
+  if(galleryDiv) galleryDiv.innerHTML = appData.galleryItems.map(item => `<div class="manage-item"><span>${item.type === 'photo' ? '📸' : '🎥'} ${item.title}</span><button class="btn-danger" onclick="deleteGalleryItem(${item.id})">Delete</button></div>`).join('');
+  
+  document.getElementById('dashSys').innerText = appData.systems.length;
+  document.getElementById('dashGame').innerText = appData.games.length;
+  document.getElementById('dashGallery').innerText = appData.galleryItems.length;
+}
+
+// CRUD Operations
+window.addSystem = function() {
+  let name = document.getElementById('sysName').value.trim();
+  if(!name) return showToast("Enter system name");
+  appData.systems.push({ id: Date.now(), name, icon: document.getElementById('sysIcon').value || '🎮', desc: document.getElementById('sysDesc').value || 'Gaming System', rates: document.getElementById('sysRates').value || '₹100/30min | ₹180/hr' });
+  saveToFirestore(); renderSystems(); renderAdminLists(); showToast("System Added");
+  document.getElementById('sysName').value = '';
+}
+
+window.deleteSystem = function(id) { 
+  appData.systems = appData.systems.filter(s => s.id !== id); 
+  saveToFirestore(); renderSystems(); renderAdminLists(); showToast("Deleted"); 
+}
+
+window.addGame = async function() {
+  let name = document.getElementById('gameName').value.trim();
+  if(!name) return showToast("Enter game name");
+  let posterUrl = window.tempGamePoster || "";
+  if(window.tempGamePoster && window.tempGamePoster.startsWith('data:')) {
+    showToast("Uploading poster...");
+    const blob = await fetch(window.tempGamePoster).then(r => r.blob());
+    posterUrl = await uploadToStorage(blob, `gameposters/${Date.now()}.jpg`);
+  }
+  appData.games.push({ id: Date.now(), name, platform: document.getElementById('gamePlatform').value, genre: document.getElementById('gameGenre').value, poster: posterUrl });
+  saveToFirestore(); renderGames(); renderAdminLists(); showToast("Game Added");
+  document.getElementById('gameName').value = ''; 
+  window.tempGamePoster = ""; 
+  document.getElementById('gamePosterPreview').style.display = 'none';
+}
+
+window.deleteGame = function(id) { 
+  appData.games = appData.games.filter(g => g.id !== id); 
+  saveToFirestore(); renderGames(); renderAdminLists(); showToast("Game Deleted"); 
+}
+
+window.saveAllContacts = function() {
+  appData.contacts.phone1 = document.getElementById('phone1').value;
+  appData.contacts.phone2 = document.getElementById('phone2').value;
+  appData.contacts.whatsapp = document.getElementById('whatsappNum').value.replace(/[^0-9]/g, '');
+  appData.contacts.instagram = document.getElementById('instagramHandle').value;
+  appData.contacts.email = document.getElementById('contactEmail').value;
+  saveToFirestore(); renderContacts(); showToast("Contacts Saved");
+}
+
+window.saveLocationSettings = function() {
+  appData.locationAddress = document.getElementById('locationAddressInput').value;
+  appData.mapEmbedUrl = document.getElementById('mapUrlInput').value;
+  saveToFirestore();
+  document.getElementById('locationAddress').innerHTML = `
+    <p>📍 <strong>${appData.hubName}</strong></p>
+    <p>${appData.locationAddress}</p>
+    <button class="btn-outline" style="margin-top: 15px;" onclick="openGoogleMaps()">🗺️ Open in Google Maps</button>
+  `;
+  const mapFrame = document.querySelector('.google-map');
+  if(mapFrame && appData.mapEmbedUrl) mapFrame.src = appData.mapEmbedUrl;
+  showToast("Location Saved!");
+}
+
+window.openGoogleMaps = function() {
+  const address = encodeURIComponent(appData.locationAddress);
+  window.open(`https://www.google.com/maps/search/?api=1&query=${address}`, '_blank');
+}
+
+window.setMusicVol = function(val) { 
+  appData.musicVol = parseFloat(val); 
+  saveToFirestore(); 
+  let audio = document.getElementById('bgMusic'); 
+  if(audio) audio.volume = appData.musicVol; 
+}
+
+window.setThemeColor = function(color) { 
+  appData.primaryColor = color; 
+  saveToFirestore(); 
+  document.documentElement.style.setProperty('--primary', color); 
+  showToast("Theme Updated"); 
+}
+
+window.updateHubName = function() { 
+  appData.hubName = document.getElementById('hubNameInput').value; 
+  saveToFirestore(); 
+  document.getElementById('hero-title').innerHTML = appData.hubName.toUpperCase().replace(' ', '<br>'); 
+}
+
+window.updateTagline = function() { 
+  appData.tagline = document.getElementById('taglineInput').value; 
+  saveToFirestore(); 
+  document.getElementById('hero-tagline').innerText = appData.tagline; 
+}
+
+window.changeAdminPass = function() { 
+  let np = document.getElementById('newAdminPass').value; 
+  if(np.length >= 4) { 
+    appData.adminPass = np; 
+    saveToFirestore(); 
+    showToast("Password Changed"); 
+  } else showToast("Min 4 chars"); 
+}
+
+// Booking Functions
+window.bookWhatsApp = function() { 
+  window.open(`https://wa.me/${appData.contacts.whatsapp}?text=Hi! I want to book a gaming slot.`, '_blank'); 
+}
+window.bookCall = function() { 
+  window.open(`tel:${appData.contacts.phone1.replace(/[^0-9+]/g, '')}`); 
+}
+window.bookInstagram = function() { 
+  window.open(`https://instagram.com/${appData.contacts.instagram.replace('@','')}`, '_blank'); 
+}
+window.filterGamesList = function() { 
+  renderGames(document.getElementById('searchInput').value); 
+}
+window.scrollToBooking = function() { 
+  document.getElementById('booking').scrollIntoView({ behavior: 'smooth' }); 
+}
+window.scrollToSystems = function() { 
+  document.getElementById('systems').scrollIntoView({ behavior: 'smooth' }); 
+}
+window.showToast = function(msg) { 
+  let t = document.getElementById('toastMsg'); 
+  t.innerText = msg; 
+  t.classList.add('show'); 
+  setTimeout(() => t.classList.remove('show'), 2500); 
+}
+
+// Admin Functions
+window.openAdminLogin = function() { 
+  document.getElementById('loginModal').style.display = 'flex'; 
+}
+window.closeLoginModal = function() { 
+  document.getElementById('loginModal').style.display = 'none'; 
+  document.getElementById('loginError').style.display = 'none'; 
+}
+window.verifyAdminLogin = function() {
+  let pass = document.getElementById('adminPassInput').value;
+  if(pass === appData.adminPass) { 
+    closeLoginModal(); 
+    document.getElementById('adminPanel').classList.add('open'); 
+  } else { 
+    document.getElementById('loginError').style.display = 'block'; 
+  }
+}
+window.closeAdminPanel = function() { 
+  document.getElementById('adminPanel').classList.remove('open'); 
+}
+window.switchAdminTab = function(tab) {
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  if(event && event.target) event.target.classList.add('active');
+}
+
+// Initialize
+loadFromFirestore();
+setTimeout(() => { document.getElementById('loader').classList.add('hide'); }, 1500);
+</script>
+</body>
+</html>
